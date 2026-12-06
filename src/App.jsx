@@ -30,9 +30,15 @@ export default function App(){
    map.addControl(new maplibregl.NavigationControl({showCompass:true}),'bottom-right')
    map.on('load',()=>{
      setMapReady(true)
-     const layers=map.getStyle().layers||[]
+     const style=map.getStyle()
+     const layers=style.layers||[]
      const labelLayer=layers.find(l=>l.type==='symbol'&&l.layout?.['text-field'])
-     if(labelLayer)map.addLayer({id:'uva-3d-buildings',source:'openmaptiles', 'source-layer':'building',filter:['==',['geometry-type'],'Polygon'],type:'fill-extrusion',minzoom:13,paint:{'fill-extrusion-color':'#c5d4cb','fill-extrusion-height':['coalesce',['get','render_height'],7],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':0.72}},labelLayer.id)
+     const vectorSource=Object.entries(style.sources||{}).find(([,s])=>s.type==='vector')
+     if(labelLayer&&vectorSource) {
+       const sourceId=vectorSource[0]
+       const sourceLayer='building'
+       try { map.addLayer({id:'uva-3d-buildings',source:sourceId,'source-layer':sourceLayer,filter:['==',['geometry-type'],'Polygon'],type:'fill-extrusion',minzoom:13,paint:{'fill-extrusion-color':'#c5d4cb','fill-extrusion-height':['coalesce',['get','render_height'],7],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':0.72}},labelLayer.id) } catch(e) { console.info('3D building layer unavailable for this basemap') }
+     }
    })
    mapRef.current=map
    return()=>{markers.current.forEach(m=>m.remove());map.remove();mapRef.current=null}
