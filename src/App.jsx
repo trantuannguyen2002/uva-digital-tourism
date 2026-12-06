@@ -50,7 +50,7 @@ export default function App() {
     <main className="welcome-screen">
       <div className="sky-glow" />
       <div className="top-line">
-        <img className="welcome-logo" src="/daklak-tourism-logo.svg" alt="DakLak Tourism" />
+        <img className="welcome-logo" src="/daklak-tourism-logo.svg" alt="DakLak Tourism" onError={(event) => { event.currentTarget.style.display = "none" }} />
         <span className="top-tag">TRAVEL · CULTURE · DISCOVERY</span>
       </div>
 
