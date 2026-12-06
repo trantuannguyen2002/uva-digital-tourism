@@ -69,6 +69,7 @@ function MapExperience({ onBack }) {
           attributionControl: true,
         })
         mapRef.current = map
+        map._uvaMaplibre = maplibregl
         map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
         map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
         map.on('load', () => {
@@ -117,11 +118,13 @@ function MapExperience({ onBack }) {
       if (map) map.remove()
       mapRef.current = null
     }
-  }, []))
+  }, [])
 
   useEffect(() => {
     const map = mapRef.current
     if (!map || !mapReady) return
+    const maplibregl = map._uvaMaplibre
+    if (!maplibregl) return
     markersRef.current.forEach(marker => marker.remove())
     markersRef.current = places.map(place => {
       const element = document.createElement('button')
