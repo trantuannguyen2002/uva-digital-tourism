@@ -2,16 +2,41 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#082d3e" />
     <meta name="description" content="DakLak Tourism - khám phá điểm đến, văn hóa, thiên nhiên và trải nghiệm du lịch Đắk Lắk." />
     <title>DakLak Tourism | Bản đồ số du lịch Đắk Lắk</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+      *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:'Be Vietnam Pro',Arial,sans-serif}
+      #root{min-height:100dvh}
+      .boot-screen{min-height:100dvh;display:flex;flex-direction:column;color:#fff;background:radial-gradient(ellipse at 80% 45%,#176c83 0,#0b3e56 35%,#071f36 75%,#061725 100%)}
+      .boot-header{height:82px;display:flex;align-items:center;padding:0 clamp(20px,6vw,88px);border-bottom:1px solid #ffffff25}
+      .boot-header img{width:190px;max-height:55px;object-fit:contain}
+      .boot-content{width:min(1100px,88%);margin:auto;display:flex;flex-direction:column;align-items:flex-start;padding:70px 0}
+      .boot-kicker{color:#9be3d7;font-size:11px;font-weight:700;letter-spacing:2px}
+      .boot-content h1{margin:20px 0;font-size:clamp(44px,7vw,82px);line-height:1.1;letter-spacing:-2px}
+      .boot-content h1 em{font-family:Georgia,serif;color:#9be3d7}
+      .boot-content p{max-width:550px;color:#c1d8de;font-size:15px;line-height:1.8}
+      .boot-button{display:inline-flex;margin-top:20px;padding:15px 23px;border-radius:3px;background:#9be3d7;color:#082c3a;text-decoration:none;font-weight:800}
+      .boot-note{margin-top:25px;color:#9cbfc5;font-size:11px}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="boot-screen">
+        <header class="boot-header"><img src="/daklak-tourism-logo.svg" alt="DakLak Tourism"></header>
+        <section class="boot-content">
+          <span class="boot-kicker">HÀNH TRÌNH KHÁM PHÁ TÂY NGUYÊN</span>
+          <h1>Chạm vào vẻ đẹp<br><em>Đắk Lắk</em></h1>
+          <p>Khám phá những điểm đến thiên nhiên, văn hóa và dấu ấn đặc trưng của vùng đất Tây Nguyên qua bản đồ du lịch tương tác.</p>
+          <a class="boot-button" href="https://vr360.com.vn/projects/ban-do-so-du-lich-daklak/" target="_blank" rel="noreferrer">Mở trải nghiệm bản đồ du lịch →</a>
+          <span class="boot-note">Đang khởi tạo giao diện tương tác…</span>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
