@@ -118,14 +118,14 @@ button{cursor:pointer}
 }
 .welcome-header .daklak-tourism-logo{
   display:block;
-  width:clamp(205px,22vw,245px);
+  width:clamp(185px,20vw,220px);
   height:auto;
-  max-height:69px;
+  max-height:62px;
   object-fit:contain;
 }
 @media(max-width:800px){
   .welcome-header .brand-lockup{padding:2px 5px;border-radius:4px}
-  .welcome-header .daklak-tourism-logo{width:clamp(170px,45vw,195px);max-height:55px}
+  .welcome-header .daklak-tourism-logo{width:clamp(155px,41vw,175px);max-height:49px}
 }
 
 
