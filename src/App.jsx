@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import maplibregl from 'maplibre-gl'
 import './style.css'
 
 const VR360_URL = 'https://vr360.com.vn/projects/ban-do-so-du-lich-daklak/'
@@ -50,55 +49,75 @@ function MapExperience({ onBack }) {
   const [mapError, setMapError] = useState('')
 
   useEffect(() => {
-    if (!mapContainer.current || mapRef.current) return
-    const map = new maplibregl.Map({
-      container: mapContainer.current,
-      style: 'https://tiles.openfreemap.org/styles/liberty',
-      center: [108.0382, 12.6667],
-      zoom: 8.2,
-      pitch: 48,
-      bearing: -12,
-      maxPitch: 65,
-      attributionControl: true,
-    })
-    mapRef.current = map
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
-    map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
-    map.on('load', () => {
-      setMapReady(true)
+    let disposed = false
+    let map = null
+
+    const initializeMap = async () => {
       try {
-        const layers = map.getStyle().layers || []
-        const labelLayer = layers.find(layer => layer.type === 'symbol' && layer.layout && layer.layout['text-field'])
-        if (!map.getLayer('uva-3d-buildings')) {
-          map.addLayer({
-            id: 'uva-3d-buildings',
-            source: 'openmaptiles',
-            'source-layer': 'building',
-            type: 'fill-extrusion',
-            minzoom: 13,
-            filter: ['!=', ['get', 'render_height'], null],
-            paint: {
-              'fill-extrusion-color': '#9bb7c8',
-              'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
-              'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-              'fill-extrusion-opacity': 0.72,
-            },
-          }, labelLayer ? labelLayer.id : undefined)
-        }
+        const module = await import('maplibre-gl')
+        const maplibregl = module.default
+        if (disposed || !mapContainer.current || mapRef.current) return
+
+        map = new maplibregl.Map({
+          container: mapContainer.current,
+          style: 'https://tiles.openfreemap.org/styles/liberty',
+          center: [108.0382, 12.6667],
+          zoom: 8.2,
+          pitch: 48,
+          bearing: -12,
+          maxPitch: 65,
+          attributionControl: true,
+        })
+        mapRef.current = map
+        map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
+        map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
+        map.on('load', () => {
+          if (disposed) return
+          setMapReady(true)
+          try {
+            const layers = map.getStyle().layers || []
+            const labelLayer = layers.find(layer => layer.type === 'symbol' && layer.layout && layer.layout['text-field'])
+            if (!map.getLayer('uva-3d-buildings')) {
+              map.addLayer({
+                id: 'uva-3d-buildings',
+                source: 'openmaptiles',
+                'source-layer': 'building',
+                type: 'fill-extrusion',
+                minzoom: 13,
+                filter: ['!=', ['get', 'render_height'], null],
+                paint: {
+                  'fill-extrusion-color': '#9bb7c8',
+                  'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
+                  'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+                  'fill-extrusion-opacity': 0.72,
+                },
+              }, labelLayer ? labelLayer.id : undefined)
+            }
+          } catch (error) {
+            console.warn('Không thể bật lớp công trình 3D:', error)
+          }
+        })
+        map.on('error', event => {
+          if (event?.error) {
+            console.warn('MapLibre:', event.error)
+            if (!disposed) setMapError('Bản đồ nền đang gặp sự cố tải dữ liệu. Vui lòng thử lại sau.')
+          }
+        })
       } catch (error) {
-        console.warn('Không thể bật lớp công trình 3D:', error)
+        console.error('Không thể khởi tạo bản đồ:', error)
+        if (!disposed) setMapError('Không tải được thư viện bản đồ. Vui lòng tải lại trang.')
       }
-    })
-    map.on('error', event => {
-      if (event?.error) console.warn('MapLibre:', event.error)
-    })
+    }
+
+    initializeMap()
     return () => {
+      disposed = true
       markersRef.current.forEach(marker => marker.remove())
       markersRef.current = []
-      map.remove()
+      if (map) map.remove()
       mapRef.current = null
     }
-  }, [])
+  }, []))
 
   useEffect(() => {
     const map = mapRef.current
