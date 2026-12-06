@@ -68,6 +68,7 @@ function MapExperience({ onBack }) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('Tất cả')
   const [mapReady, setMapReady] = useState(false)
+  const [mapError, setMapError] = useState(false)
 
   const filteredPlaces = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('vi')
@@ -109,6 +110,19 @@ function MapExperience({ onBack }) {
     map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right')
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 100, unit: 'metric' }), 'bottom-right')
 
+    // The map view is mounted only after the user opens it. Recalculate its
+    // dimensions after layout (especially on iOS/mobile) so WebGL gets a
+    // non-zero drawing buffer instead of a blank canvas.
+    const resizeObserver = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => map.resize())
+      : null
+    if (resizeObserver && mapNode.current) resizeObserver.observe(mapNode.current)
+    requestAnimationFrame(() => requestAnimationFrame(() => map.resize()))
+    map.on('error', (event) => {
+      console.error('DakLak map error:', event?.error || event)
+      if (!mapReady) setMapError(true)
+    })
+
     markerRefs.current = places.map((place) => {
       const el = document.createElement('button')
       el.type = 'button'
@@ -121,8 +135,17 @@ function MapExperience({ onBack }) {
         .addTo(map)
     })
 
-    map.once('load', () => setMapReady(true))
+    map.once('load', () => {
+      map.resize()
+      setMapReady(true)
+      setMapError(false)
+    })
+    map.once('style.load', () => {
+      map.resize()
+      setMapReady(true)
+    })
     return () => {
+      resizeObserver?.disconnect()
       markerRefs.current.forEach((marker) => marker.remove())
       markerRefs.current = []
       map.remove()
@@ -209,7 +232,8 @@ function MapExperience({ onBack }) {
         <section className="map-area" aria-label="Bản đồ du lịch Đắk Lắk">
           <div className="map-map-heading"><span>ĐẮK LẮK</span><i /> BẢN ĐỒ KHÁM PHÁ</div>
           <div ref={mapNode} className="map-canvas" />
-          {!mapReady && <div className="map-loading"><span className="loading-ring" /> Đang tải bản đồ...</div>}
+          {!mapReady && !mapError && <div className="map-loading"><span className="loading-ring" /> Đang tải bản đồ...</div>}
+          {mapError && !mapReady && <div className="map-loading map-load-error"><div><strong>Chưa tải được bản đồ nền</strong><p>Kiểm tra kết nối mạng rồi tải lại trang để thử lại.</p><button type="button" onClick={() => window.location.reload()}>Tải lại</button></div></div>}
           <button className="locate-button" onClick={locate} type="button">◎ Vị trí của tôi</button>
           {selectedPlace && (
             <article className="selected-place-card">
