@@ -60,206 +60,29 @@ const places = [
 const categories = ['Tất cả', 'Thiên nhiên', 'Văn hóa']
 
 function MapExperience({ onBack }) {
-  const mapNode = useRef(null)
-  const mapRef = useRef(null)
-  const markerRefs = useRef([])
-  const [selectedId, setSelectedId] = useState('draynur')
-  const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('Tất cả')
-  const [mapReady, setMapReady] = useState(false)
-  const [mapError, setMapError] = useState(false)
-
-  const filteredPlaces = useMemo(() => {
-    const q = query.trim().toLocaleLowerCase('vi')
-    return places.filter((place) => {
-      const matchesCategory = category === 'Tất cả' || place.category === category
-      const matchesQuery = !q || [place.name, place.area, place.category].some((value) => value.toLocaleLowerCase('vi').includes(q))
-      return matchesCategory && matchesQuery
-    })
-  }, [query, category])
-
-  const selectedPlace = places.find((place) => place.id === selectedId) || places[0]
-
-  useEffect(() => {
-    let cancelled = false
-    let map = null
-    let resizeObserver = null
-    let markers = []
-
-    // Load the heavy WebGL map library only after the user opens the map.
-    // This keeps the initial landing page small and prevents a blank first load.
-    import('maplibre-gl').then(({ default: maplibregl }) => {
-      if (cancelled || !mapNode.current || mapRef.current) return
-
-      map = new maplibregl.Map({
-        container: mapNode.current,
-        style: {
-          version: 8,
-          sources: {
-            osm: {
-              type: 'raster',
-              tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-              tileSize: 256,
-              attribution: '© OpenStreetMap contributors',
-            },
-          },
-          layers: [{ id: 'osm', type: 'raster', source: 'osm', minzoom: 0, maxzoom: 19 }],
-        },
-        center: [108.04, 12.66],
-        zoom: 8.2,
-        minZoom: 5,
-        maxZoom: 18,
-        pitch: 0,
-        attributionControl: true,
-      })
-
-      mapRef.current = map
-      map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right')
-      map.addControl(new maplibregl.ScaleControl({ maxWidth: 100, unit: 'metric' }), 'bottom-right')
-
-      resizeObserver = typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(() => map?.resize())
-        : null
-      if (resizeObserver && mapNode.current) resizeObserver.observe(mapNode.current)
-      requestAnimationFrame(() => requestAnimationFrame(() => map?.resize()))
-
-      map.on('error', (event) => {
-        console.error('DakLak map error:', event?.error || event)
-        if (!map?.isStyleLoaded()) setMapError(true)
-      })
-
-      markers = places.map((place) => {
-        const el = document.createElement('button')
-        el.type = 'button'
-        el.className = 'uva-map-marker'
-        el.setAttribute('aria-label', place.name)
-        el.innerHTML = '<span></span>'
-        el.addEventListener('click', () => setSelectedId(place.id))
-        return new maplibregl.Marker({ element: el, anchor: 'bottom' })
-          .setLngLat(place.coordinates)
-          .addTo(map)
-      })
-      markerRefs.current = markers
-
-      map.once('load', () => {
-        map?.resize()
-        setMapReady(true)
-        setMapError(false)
-      })
-    }).catch((error) => {
-      console.error('Unable to initialize DakLak map:', error)
-      if (!cancelled) setMapError(true)
-    })
-
-    return () => {
-      cancelled = true
-      resizeObserver?.disconnect()
-      markers.forEach((marker) => marker.remove())
-      markerRefs.current = []
-      map?.remove()
-      mapRef.current = null
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!mapRef.current || !selectedPlace) return
-    mapRef.current.flyTo({
-      center: selectedPlace.coordinates,
-      zoom: Math.max(mapRef.current.getZoom(), 10.5),
-      speed: 0.8,
-      curve: 1.35,
-      essential: true,
-    })
-  }, [selectedId])
-
-  useEffect(() => {
-    markerRefs.current.forEach((marker, index) => {
-      const element = marker.getElement()
-      const place = places[index]
-      element.classList.toggle('is-active', place.id === selectedId)
-      element.classList.toggle('is-muted', !filteredPlaces.some((item) => item.id === place.id))
-    })
-  }, [selectedId, filteredPlaces])
-
-  const locate = () => {
-    if (!navigator.geolocation || !mapRef.current) return
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => mapRef.current?.flyTo({ center: [coords.longitude, coords.latitude], zoom: 13 }),
-      () => {},
-      { enableHighAccuracy: true, timeout: 8000 }
-    )
-  }
+  const [frameFailed, setFrameFailed] = useState(false)
 
   return (
-    <main className="map-experience">
-      <header className="map-topbar">
-        <button className="map-brand" onClick={onBack} type="button" aria-label="Quay lại trang đầu">
-          <img src="/daklak-tourism-logo.svg" alt="DakLak tourism" />
-          <span className="map-brand-divider" />
-          <span className="map-brand-caption">BẢN ĐỒ SỐ DU LỊCH</span>
-        </button>
-        <div className="map-top-actions">
-          <a className="vr360-link" href={VR360_URL} target="_blank" rel="noreferrer">Trải nghiệm VR360 <span>↗</span></a>
-          <button className="back-link" onClick={onBack} type="button">← Trang chủ</button>
+    <main className="vr360-embed-screen">
+      <iframe
+        className="vr360-embed-frame"
+        src={VR360_URL}
+        title="Bản đồ số du lịch tỉnh Đắk Lắk - VR360"
+        allow="fullscreen; geolocation; accelerometer; gyroscope; magnetometer"
+        allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+        onError={() => setFrameFailed(true)}
+      />
+      <button className="vr360-return-home" type="button" onClick={onBack}>
+        ← Trang chủ UVA
+      </button>
+      {frameFailed && (
+        <div className="vr360-embed-fallback">
+          <strong>Không thể nhúng trực tiếp website VR360.</strong>
+          <p>Website mẫu có thể đang giới hạn hiển thị trong iframe. Mở trải nghiệm gốc trong tab mới để xem đầy đủ.</p>
+          <a href={VR360_URL} target="_blank" rel="noreferrer">Mở bản đồ VR360 ↗</a>
         </div>
-      </header>
-
-      <div className="map-layout">
-        <aside className="explore-panel">
-          <div className="panel-heading">
-            <span className="panel-kicker">KHÁM PHÁ ĐẮK LẮK</span>
-            <h1>Điểm đến nổi bật</h1>
-            <p>Tìm kiếm địa danh, khám phá văn hóa và thiên nhiên trên bản đồ tương tác.</p>
-          </div>
-          <label className="search-box">
-            <span aria-hidden="true">⌕</span>
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm điểm đến, khu vực..." />
-            {query && <button type="button" onClick={() => setQuery('')} aria-label="Xóa tìm kiếm">×</button>}
-          </label>
-          <div className="category-tabs" aria-label="Lọc loại điểm đến">
-            {categories.map((item) => (
-              <button key={item} className={category === item ? 'selected' : ''} onClick={() => setCategory(item)} type="button">{item}</button>
-            ))}
-          </div>
-          <div className="place-list">
-            {filteredPlaces.map((place, index) => (
-              <button key={place.id} className={`place-row ${selectedId === place.id ? 'active' : ''}`} onClick={() => setSelectedId(place.id)} type="button">
-                <span className="place-index">{String(index + 1).padStart(2, '0')}</span>
-                <span className="place-row-copy">
-                  <small>{place.category.toUpperCase()} · {place.area}</small>
-                  <strong>{place.name}</strong>
-                </span>
-                <span className="place-arrow">↗</span>
-              </button>
-            ))}
-            {filteredPlaces.length === 0 && <p className="empty-results">Không tìm thấy địa điểm phù hợp.</p>}
-          </div>
-          <div className="panel-footnote">DỮ LIỆU ĐIỂM ĐẾN THAM KHẢO · BẢN ĐỒ NỀN OPENSTREETMAP</div>
-        </aside>
-
-        <section className="map-area" aria-label="Bản đồ du lịch Đắk Lắk">
-          <div className="map-map-heading"><span>ĐẮK LẮK</span><i /> BẢN ĐỒ KHÁM PHÁ</div>
-          <div ref={mapNode} className="map-canvas" />
-          {!mapReady && !mapError && <div className="map-loading"><span className="loading-ring" /> Đang tải bản đồ...</div>}
-          {mapError && !mapReady && <div className="map-loading map-load-error"><div><strong>Chưa tải được bản đồ nền</strong><p>Kiểm tra kết nối mạng rồi tải lại trang để thử lại.</p><button type="button" onClick={() => window.location.reload()}>Tải lại</button></div></div>}
-          <button className="locate-button" onClick={locate} type="button">◎ Vị trí của tôi</button>
-          {selectedPlace && (
-            <article className="selected-place-card">
-              <div className="selected-place-number">ĐIỂM ĐẾN ĐANG CHỌN <b>{String(places.findIndex((item) => item.id === selectedPlace.id) + 1).padStart(2, '0')}</b></div>
-              <div className="selected-place-content">
-                <div>
-                  <small>{selectedPlace.category} · {selectedPlace.area}</small>
-                  <strong>{selectedPlace.name}</strong>
-                  <p>{selectedPlace.description}</p>
-                </div>
-                <button onClick={() => setSelectedId('center')} type="button" aria-label="Đóng thông tin">×</button>
-              </div>
-              <div className="selected-place-coordinates">{selectedPlace.coordinates[1].toFixed(3)}°N <span>·</span> {selectedPlace.coordinates[0].toFixed(3)}°E</div>
-            </article>
-          )}
-          <div className="map-caption"><span className="live-dot" /> BẢN ĐỒ TƯƠNG TÁC <i /> PHÓNG TO · THU NHỎ · DI CHUYỂN</div>
-        </section>
-      </div>
+      )}
     </main>
   )
 }
