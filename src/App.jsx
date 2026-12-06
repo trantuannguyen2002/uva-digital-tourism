@@ -1,74 +1,43 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
-
-const places = [
-  {id:1,name:'Hồ Lắk',type:'Thiên nhiên',area:'Huyện Lắk',coords:[108.176,12.445],tag:'Mặt hồ giữa đại ngàn',desc:'Hồ nước ngọt tự nhiên nổi bật của Đắk Lắk, gắn với cảnh quan núi rừng, buôn làng và đời sống văn hóa của cộng đồng cư dân địa phương.',time:'1–2 ngày',image:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1000&q=85'},
-  {id:2,name:'Thác Dray Nur',type:'Thác nước',area:'Krông Ana',coords:[108.073,12.535],tag:'Dòng thác hùng vĩ',desc:'Điểm tham quan thiên nhiên nổi tiếng với dòng nước đổ qua ghềnh đá giữa không gian xanh của vùng cao nguyên.',time:'2–3 giờ',image:'https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=1000&q=85'},
-  {id:3,name:'Vườn quốc gia Yok Đôn',type:'Sinh thái',area:'Buôn Đôn',coords:[107.74,12.86],tag:'Rừng khộp đặc trưng',desc:'Khu bảo tồn thiên nhiên có hệ sinh thái rừng khộp đặc trưng, phù hợp với các hoạt động tìm hiểu thiên nhiên và đa dạng sinh học.',time:'Nửa ngày',image:'https://images.unsplash.com/photo-1448375240586-882707db888b?w=1000&q=85'},
-  {id:4,name:'Buôn Đôn',type:'Văn hóa',area:'Buôn Đôn',coords:[107.86,12.87],tag:'Không gian văn hóa Tây Nguyên',desc:'Vùng đất gắn với văn hóa cộng đồng, nhà dài, cầu treo và cảnh quan ven sông Sêrêpốk. Nên tìm hiểu các quy định tham quan tại điểm đến trước chuyến đi.',time:'Nửa ngày',image:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=1000&q=85'},
-  {id:5,name:'Bảo tàng Đắk Lắk',type:'Văn hóa',area:'Buôn Ma Thuột',coords:[108.047,12.684],tag:'Di sản và lịch sử',desc:'Không gian trưng bày, giới thiệu lịch sử, văn hóa và đời sống của các cộng đồng dân tộc trên địa bàn Đắk Lắk.',time:'1–2 giờ',image:'https://images.unsplash.com/photo-1564399579883-451a5d44ec08?w=1000&q=85'},
-  {id:6,name:'Thác Gia Long',type:'Thác nước',area:'Krông Ana',coords:[108.05,12.51],tag:'Dấu ấn giữa rừng xanh',desc:'Một điểm đến thuộc cụm cảnh quan thác trên sông Sêrêpốk, có giá trị tham quan cảnh quan tự nhiên.',time:'1–2 giờ',image:'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1000&q=85'}
+import 'maplibre-gl/dist/maplibre-gl.css'
+import './style.css'
+const places=[
+{id:1,name:'Bảo tàng Đắk Lắk',category:'Văn hóa – Lịch sử',area:'Buôn Ma Thuột',coords:[108.0472,12.6843],intro:'Không gian giới thiệu lịch sử, văn hóa và đời sống của các cộng đồng dân tộc tại Đắk Lắk.',image:'https://images.unsplash.com/photo-1564399579883-451a5d44ec08?w=1100&q=85',duration:'1–2 giờ'},
+{id:2,name:'Nhà đày Buôn Ma Thuột',category:'Di tích lịch sử',area:'Buôn Ma Thuột',coords:[108.0451,12.6811],intro:'Di tích lịch sử gắn với phong trào đấu tranh cách mạng và những câu chuyện về tinh thần kiên cường của các chiến sĩ cách mạng.',image:'https://images.unsplash.com/photo-1566127992631-137a642a90f4?w=1100&q=85',duration:'1–2 giờ'},
+{id:3,name:'Biệt điện Bảo Đại',category:'Di tích lịch sử',area:'Buôn Ma Thuột',coords:[108.0447,12.6867],intro:'Công trình kiến trúc gắn với dấu ấn lịch sử của vùng đất cao nguyên, nằm giữa không gian cây xanh tại trung tâm thành phố.',image:'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1100&q=85',duration:'45–90 phút'},
+{id:4,name:'Đình Lạc Giao',category:'Văn hóa – Lịch sử',area:'Buôn Ma Thuột',coords:[108.0440,12.6820],intro:'Địa điểm văn hóa tín ngưỡng gắn với quá trình hình thành và phát triển của cộng đồng người Việt tại Buôn Ma Thuột.',image:'https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=1100&q=85',duration:'30–60 phút'},
+{id:5,name:'Hồ Lắk',category:'Thiên nhiên',area:'Huyện Lắk',coords:[108.176,12.445],intro:'Hồ nước ngọt tự nhiên nổi bật giữa núi rừng, gắn với buôn làng và đời sống văn hóa của cộng đồng cư dân địa phương.',image:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1100&q=85',duration:'Nửa ngày – 1 ngày'},
+{id:6,name:'Thác Dray Nur',category:'Thác – Suối',area:'Krông Ana',coords:[108.073,12.535],intro:'Dòng thác ấn tượng trên sông Sêrêpốk, nổi bật với cảnh quan ghềnh đá và thảm thực vật xanh của vùng cao nguyên.',image:'https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=1100&q=85',duration:'2–3 giờ'},
+{id:7,name:'Vườn quốc gia Yok Đôn',category:'Sinh thái',area:'Buôn Đôn',coords:[107.74,12.86],intro:'Khu bảo tồn thiên nhiên có hệ sinh thái rừng khộp đặc trưng, phù hợp với hoạt động tìm hiểu thiên nhiên và đa dạng sinh học.',image:'https://images.unsplash.com/photo-1448375240586-882707db888b?w=1100&q=85',duration:'Nửa ngày'},
+{id:8,name:'Buôn Đôn',category:'Văn hóa cộng đồng',area:'Buôn Đôn',coords:[107.86,12.87],intro:'Vùng đất giàu bản sắc văn hóa Tây Nguyên, gắn với nhà dài, không gian buôn làng và cảnh quan ven sông Sêrêpốk.',image:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=1100&q=85',duration:'Nửa ngày'},
+{id:9,name:'Tháp Nghinh Phong',category:'Danh thắng',area:'Tuy Hòa',coords:[109.3267,13.0882],intro:'Công trình kiến trúc biểu tượng bên bờ biển Tuy Hòa, lấy cảm hứng từ truyền thuyết và văn hóa vùng đất Phú Yên.',image:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1100&q=85',duration:'45–90 phút'},
+{id:10,name:'Gành Đá Đĩa',category:'Danh thắng',area:'Tuy An',coords:[109.2893,13.3622],intro:'Danh thắng địa chất nổi tiếng với các khối đá bazan có hình dạng đặc biệt bên bờ biển.',image:'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1100&q=85',duration:'1–2 giờ'}
 ]
-const categories=['Tất cả','Thiên nhiên','Thác nước','Sinh thái','Văn hóa']
-function Icon({name}) {
- const paths={search:<><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,pin:<><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,compass:<><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.4 6-6 2.4 2.4-6 6-2.4Z"/></>,volume:<><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></>,menu:<><path d="M4 6h16M4 12h16M4 18h16"/></>,arrow:<path d="M5 12h14m-6-6 6 6-6 6"/>,close:<path d="m18 6-12 12M6 6l12 12"/>,layers:<><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></>}
- return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
-}
+const cats=['Tất cả','Văn hóa – Lịch sử','Di tích lịch sử','Thiên nhiên','Thác – Suối','Sinh thái','Văn hóa cộng đồng','Danh thắng']
+function Brand(){return <a className="brand" href="#"><svg viewBox="0 0 310 58" role="img" aria-label="DakLak tourism"><path d="M2 3h23L2 26Z" fill="#d20b32"/><text x="12" y="47" fontFamily="Georgia,serif" fontWeight="700" fontSize="39" fill="#d20b32">DakLak</text><text x="158" y="47" fontFamily="Georgia,serif" fontWeight="700" fontSize="37" fill="#111">tourism</text></svg></a>}
 export default function App(){
- const mapNode=useRef(null), mapRef=useRef(null), markers=useRef([])
- const [active,setActive]=useState(places[0])
- const [category,setCategory]=useState('Tất cả')
- const [query,setQuery]=useState('')
- const [panel,setPanel]=useState(true)
- const [mobileOpen,setMobileOpen]=useState(false)
- const [speaking,setSpeaking]=useState(false)
- const [mapReady,setMapReady]=useState(false)
- const filtered=useMemo(()=>places.filter(p=>(category==='Tất cả'||p.type===category)&&p.name.toLowerCase().includes(query.toLowerCase())),[category,query])
- useEffect(()=>{
-   if(!mapNode.current||mapRef.current)return
-   const map=new maplibregl.Map({container:mapNode.current,style:'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',center:[108.02,12.68],zoom:8.1,pitch:52,bearing:-12,antialias:true})
-   map.addControl(new maplibregl.NavigationControl({showCompass:true}),'bottom-right')
-   map.on('load',()=>{
-     setMapReady(true)
-     const style=map.getStyle()
-     const layers=style.layers||[]
-     const labelLayer=layers.find(l=>l.type==='symbol'&&l.layout?.['text-field'])
-     const vectorSource=Object.entries(style.sources||{}).find(([,s])=>s.type==='vector')
-     if(labelLayer&&vectorSource) {
-       const sourceId=vectorSource[0]
-       const sourceLayer='building'
-       try { map.addLayer({id:'uva-3d-buildings',source:sourceId,'source-layer':sourceLayer,filter:['==',['geometry-type'],'Polygon'],type:'fill-extrusion',minzoom:13,paint:{'fill-extrusion-color':'#c5d4cb','fill-extrusion-height':['coalesce',['get','render_height'],7],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':0.72}},labelLayer.id) } catch(e) { console.info('3D building layer unavailable for this basemap') }
-     }
-   })
-   mapRef.current=map
-   return()=>{markers.current.forEach(m=>m.remove());map.remove();mapRef.current=null}
- },[])
- useEffect(()=>{
-   const map=mapRef.current;if(!map||!mapReady)return
-   markers.current.forEach(m=>m.remove());markers.current=[]
-   filtered.forEach(p=>{
-     const el=document.createElement('button');el.className='map-pin'+(active?.id===p.id?' selected':'');el.type='button';el.setAttribute('aria-label',p.name);el.innerHTML='<span></span>'
-     el.addEventListener('click',()=>{setActive(p);setPanel(true);map.flyTo({center:p.coords,zoom:11.5,pitch:58,duration:1300})})
-     const marker=new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(p.coords).addTo(map);markers.current.push(marker)
-   })
- },[filtered,active,mapReady])
- const choose=p=>{setActive(p);setPanel(true);setMobileOpen(false);mapRef.current?.flyTo({center:p.coords,zoom:11.5,pitch:58,duration:1300})}
- const narrate=()=>{if(!active)return;if(speaking){window.speechSynthesis.cancel();setSpeaking(false);return}const u=new SpeechSynthesisUtterance(active.name+'. '+active.desc);u.lang='vi-VN';u.rate=.92;u.onend=()=>setSpeaking(false);u.onerror=()=>setSpeaking(false);window.speechSynthesis.cancel();window.speechSynthesis.speak(u);setSpeaking(true)}
- return <main className="app-shell">
-  <header className="topbar"><a className="brand" href="#"><span className="brand-mark">ĐL</span><span><b>ĐẮK LẮK</b><small>ĐIỂM ĐẾN CỦA BẠN</small></span></a><nav className="desktop-nav"><a className="nav-active" href="#ban-do">Khám phá</a><a href="#diem-den">Điểm đến</a><a href="#gioi-thieu">Về Đắk Lắk</a></nav><div className="top-actions"><span className="live-dot"></span><span className="live-label">BẢN ĐỒ DU LỊCH SỐ</span><button className="menu-btn" onClick={()=>setMobileOpen(!mobileOpen)}><Icon name="menu"/></button></div></header>
-  <section className="hero-strip"><div><span className="eyebrow">CHẠM VÀO MIỀN ĐẤT ĐẠI NGÀN</span><h1>Khám phá Đắk Lắk <i>theo cách của bạn.</i></h1><p>Hành trình qua thiên nhiên, văn hóa và những câu chuyện của vùng đất Tây Nguyên.</p></div><div className="hero-stats"><div><b>06</b><span>ĐIỂM GỢI Ý</span></div><div><b>01</b><span>BẢN ĐỒ TƯƠNG TÁC</span></div></div></section>
-  <section className="explorer" id="ban-do">
-   <aside className={'sidebar '+(mobileOpen?'sidebar-open':'')}>
-    <div className="side-head"><div><span className="eyebrow dark">LÊN KẾ HOẠCH HÀNH TRÌNH</span><h2>Điểm đến nổi bật</h2></div><button className="close-mobile" onClick={()=>setMobileOpen(false)}><Icon name="close"/></button></div>
-    <label className="searchbox"><Icon name="search"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tìm địa điểm, trải nghiệm..."/></label>
-    <div className="filters">{categories.map(c=><button key={c} className={category===c?'filter active':'filter'} onClick={()=>setCategory(c)}>{c}</button>)}</div>
-    <div className="place-list" id="diem-den">{filtered.map((p,i)=><button key={p.id} className={'place-row '+(active?.id===p.id?'place-active':'')} onClick={()=>choose(p)}><span className="place-number">{String(i+1).padStart(2,'0')}</span><span className="place-copy"><b>{p.name}</b><small>{p.type} <i>·</i> {p.area}</small></span><Icon name="arrow"/></button>)}{filtered.length===0&&<p className="empty">Không tìm thấy địa điểm phù hợp.</p>}</div>
-    <div className="side-foot"><span className="tiny-compass"><Icon name="compass"/></span><span><b>Khám phá có trách nhiệm</b><small>Tôn trọng thiên nhiên và văn hóa bản địa.</small></span></div>
-   </aside>
-   <div className="map-wrap"><div ref={mapNode} className="map-canvas"/><div className="map-label"><span className="live-dot"></span> BẢN ĐỒ TƯƠNG TÁC <span className="map-sep">/</span> ĐẮK LẮK</div><div className="map-hint"><Icon name="layers"/> Bản đồ nền OpenStreetMap · Có thể phóng to và xoay góc nhìn</div>
-    {active&&panel&&<article className="detail-card"><button className="detail-close" onClick={()=>setPanel(false)}><Icon name="close"/></button><div className="detail-image" style={{backgroundImage:'linear-gradient(0deg,rgba(5,27,23,.5),transparent 60%),url('+active.image+')'}}><span>{active.type}</span><b>{active.tag}</b></div><div className="detail-content"><span className="eyebrow dark">GỢI Ý KHÁM PHÁ</span><h3>{active.name}</h3><p>{active.desc}</p><div className="detail-meta"><span><Icon name="pin"/>{active.area}</span><span>◷ {active.time}</span></div><div className="detail-actions"><button className="primary-btn" onClick={()=>mapRef.current?.flyTo({center:active.coords,zoom:13,pitch:62,duration:1400})}>Xem trên bản đồ <Icon name="arrow"/></button><button className={'audio-btn '+(speaking?'is-speaking':'')} onClick={narrate}><Icon name="volume"/>{speaking?'Dừng thuyết minh':'Nghe thuyết minh'}</button></div></div></article>}
-   </div>
-  </section>
-  <footer id="gioi-thieu"><div className="footer-brand"><span className="brand-mark">ĐL</span><b>ĐẮK LẮK</b></div><span>UVA DIGITAL TOURISM <i>·</i> BẢN ĐỒ SỐ DU LỊCH</span><span className="footer-note">Thông tin điểm đến cần được xác minh và cập nhật từ đơn vị quản lý trước khi phát hành chính thức.</span></footer>
- </main>
-}
+const mapNode=useRef(null),mapRef=useRef(null),markers=useRef([])
+const [selected,setSelected]=useState(places[0]),[category,setCategory]=useState('Tất cả'),[query,setQuery]=useState(''),[menuOpen,setMenuOpen]=useState(true),[view3d,setView3d]=useState(true),[mapStyle,setMapStyle]=useState('street'),[tourOpen,setTourOpen]=useState(false),[speaking,setSpeaking]=useState(false),[mobilePanel,setMobilePanel]=useState(false)
+const filtered=useMemo(()=>places.filter(p=>(category==='Tất cả'||p.category===category)&&p.name.toLocaleLowerCase('vi').includes(query.toLocaleLowerCase('vi'))),[category,query])
+useEffect(()=>{if(!mapNode.current||mapRef.current)return;const map=new maplibregl.Map({container:mapNode.current,style:'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',center:[108.15,12.7],zoom:7.15,pitch:48,bearing:-8,antialias:true,attributionControl:true});map.addControl(new maplibregl.NavigationControl({showCompass:true,visualizePitch:true}),'bottom-right');map.addControl(new maplibregl.ScaleControl({maxWidth:90,unit:'metric'}),'bottom-left');map.on('load',()=>{const style=map.getStyle(),source=Object.entries(style.sources||{}).find(([,s])=>s.type==='vector'),label=style.layers?.find(l=>l.type==='symbol'&&l.layout?.['text-field']);if(source&&label){try{map.addLayer({id:'daklak-3d-buildings',source:source[0],'source-layer':'building',filter:['==',['geometry-type'],'Polygon'],type:'fill-extrusion',minzoom:13,paint:{'fill-extrusion-color':'#c8d6ce','fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.75}},label.id)}catch(e){}}});mapRef.current=map;return()=>{markers.current.forEach(m=>m.remove());map.remove();mapRef.current=null}},[])
+useEffect(()=>{const map=mapRef.current;if(!map)return;markers.current.forEach(m=>m.remove());markers.current=[];filtered.forEach(p=>{const el=document.createElement('button');el.className='tour-marker'+(selected?.id===p.id?' active':'');el.innerHTML='<span></span>';el.setAttribute('aria-label',p.name);el.addEventListener('click',()=>{setSelected(p);setMenuOpen(true);setMobilePanel(true);map.flyTo({center:p.coords,zoom:11.2,pitch:view3d?58:0,duration:1200})});markers.current.push(new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(p.coords).addTo(map))})},[filtered,selected,view3d])
+const choose=p=>{setSelected(p);setMobilePanel(false);mapRef.current?.flyTo({center:p.coords,zoom:11.2,pitch:view3d?58:0,duration:1200})}
+const changeView=()=>{const next=!view3d;setView3d(next);mapRef.current?.easeTo({pitch:next?55:0,bearing:next?-8:0,duration:900})}
+const changeStyle=()=>{const next=mapStyle==='street'?'dark':'street';setMapStyle(next);mapRef.current?.setStyle(next==='street'?'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json':'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json')}
+const speak=()=>{if(speaking){speechSynthesis.cancel();setSpeaking(false);return}const u=new SpeechSynthesisUtterance(selected.name+'. '+selected.intro);u.lang='vi-VN';u.rate=.9;u.onend=()=>setSpeaking(false);speechSynthesis.speak(u);setSpeaking(true)}
+return <div className="site">
+<header className="header"><button className="hamb" onClick={()=>{setMenuOpen(!menuOpen);setMobilePanel(!mobilePanel)}} aria-label="Danh sách điểm đến"><span/><span/><span/></button><Brand/><div className="header-right"><span className="online"><i/> BẢN ĐỒ DU LỊCH SỐ</span><button className="header-icon" onClick={()=>setQuery('')} title="Xóa tìm kiếm">⌕</button><button className="header-icon user-icon" title="Tài khoản">♙</button></div></header>
+<main className="workspace"><aside className={'explore-panel '+(menuOpen?'show':'hide')+(mobilePanel?' mobile-show':'')}>
+<div className="panel-top"><div><small>KHÁM PHÁ ĐẮK LẮK</small><h1>Bản đồ du lịch số</h1><p>Chạm vào điểm đến để bắt đầu hành trình</p></div><button className="panel-close" onClick={()=>{setMenuOpen(false);setMobilePanel(false)}}>×</button></div>
+<label className="search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tìm kiếm địa điểm..."/><kbd>⌘ K</kbd></label>
+<div className="category-head"><b>Danh mục điểm đến</b><span>{filtered.length} địa điểm</span></div><div className="categories">{cats.map(c=><button key={c} onClick={()=>setCategory(c)} className={category===c?'chosen':''}>{c}</button>)}</div>
+<div className="place-list">{filtered.map((p,i)=><button className={'place '+(selected.id===p.id?'selected':'')} key={p.id} onClick={()=>choose(p)}><span className="place-index">{String(i+1).padStart(2,'0')}</span><span className="place-info"><b>{p.name}</b><small>{p.category} <i>·</i> {p.area}</small></span><span className="place-arrow">↗</span></button>)}{!filtered.length&&<div className="no-results">Không tìm thấy địa điểm phù hợp.</div>}</div>
+<div className="panel-footer"><span className="footer-mark">ĐL</span><span><b>Đắk Lắk – Miền đất đại ngàn</b><small>Khám phá thiên nhiên và văn hóa bản địa</small></span></div></aside>
+<section className="map-area"><div className="map" ref={mapNode}/><div className="map-toolbar"><div className="map-status"><i/> ĐANG KHÁM PHÁ <span>/</span> ĐẮK LẮK</div><div className="map-buttons"><button onClick={changeStyle}>◈ <span>Lớp bản đồ</span></button><button onClick={changeView} className={view3d?'on':''}>3D</button><button onClick={()=>mapRef.current?.flyTo({center:[108.15,12.7],zoom:7.15,pitch:view3d?48:0,bearing:-8,duration:1200})}>⌖ <span>Tổng quan</span></button></div></div>
+<button className="list-toggle" onClick={()=>{setMenuOpen(!menuOpen);setMobilePanel(!mobilePanel)}}>☷ <span>Danh sách điểm đến</span></button>
+<article className="destination-card"><div className="card-image" style={{backgroundImage:'linear-gradient(0deg,rgba(5,23,19,.72),transparent 75%),url('+selected.image+')'}}><span className="image-tag">{selected.category}</span><div><small>ĐIỂM ĐẾN ĐƯỢC CHỌN</small><h2>{selected.name}</h2></div></div><div className="card-body"><div className="place-location">⌖ {selected.area} <span>·</span> ◷ {selected.duration}</div><p>{selected.intro}</p><div className="card-actions"><button className="tour-button" onClick={()=>setTourOpen(true)}>Khám phá không gian <b>360° ↗</b></button><button className={'voice-button '+(speaking?'speaking':'')} onClick={speak}>{speaking?'■':'◖))'} <span>{speaking?'Dừng đọc':'Thuyết minh'}</span></button></div></div></article>
+<div className="map-legend"><span><i className="legend-pin"/> Điểm du lịch</span><span><i className="legend-3d"/> Góc nhìn 3D</span></div></section></main>
+<footer className="site-footer"><span>© 2026 DAKLAK TOURISM</span><span>KHÁM PHÁ · TRẢI NGHIỆM · KẾT NỐI</span><span>UVA DIGITAL TOURISM</span></footer>
+{tourOpen&&<div className="tour-overlay"><div className="tour-window"><button className="tour-close" onClick={()=>setTourOpen(false)}>×</button><div className="tour-backdrop" style={{backgroundImage:'linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,.15)),url('+selected.image+')'}}><div className="tour-message"><span>DAKLAK TOURISM · VIRTUAL EXPERIENCE</span><h2>{selected.name}</h2><p>Không gian tham quan 360° sẽ hiển thị tại đây khi dữ liệu ảnh toàn cảnh gốc của địa điểm được tích hợp.</p><small>Hiện tại: chế độ giới thiệu điểm đến</small></div></div><div className="tour-bottom"><b>{selected.name}</b><span>Ảnh VR360 chính thức chưa được cung cấp</span></div></div></div>}
+</div>}
