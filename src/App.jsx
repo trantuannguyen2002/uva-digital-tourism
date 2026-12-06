@@ -12,7 +12,7 @@ export default function App(){
    referrerPolicy="strict-origin-when-cross-origin"
   />
   <div className="brand-ribbon" aria-label="DakLak Tourism">
-   <span className="brand-symbol">D</span><span><b>DakLak</b><small>TOURISM</small></span>
+   <img src="/daklak-tourism-logo.svg" alt="DakLak Tourism" />
   </div>
  </main>
 }
