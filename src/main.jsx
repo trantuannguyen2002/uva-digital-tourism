@@ -19,6 +19,7 @@ class AppErrorBoundary extends React.Component {
 }
 const rootElement = document.getElementById('root')
 if (rootElement) {
+  rootElement.innerHTML = ''
   rootElement.style.minHeight = '100dvh'
   createRoot(rootElement).render(<AppErrorBoundary><App /></AppErrorBoundary>)
 }
