@@ -62,7 +62,7 @@ export default function App() {
     <main className="welcome-screen">
       <div className="welcome-backdrop" />
       <header className="welcome-header">
-        <div className="brand-lockup"><span className="brand-symbol">Đ</span><span><strong>ĐẮK LẮK</strong><small>BẢN ĐỒ DU LỊCH SỐ</small></span></div>
+        <div className="brand-lockup"><img className="daklak-tourism-logo" src="/daklak-tourism-logo.svg" alt="DakLak tourism" /></div>
         <span className="header-note">EXPLORE · EXPERIENCE · CONNECT</span>
       </header>
       <section className="welcome-hero">
