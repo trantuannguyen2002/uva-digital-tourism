@@ -120,7 +120,7 @@ function MapExperience({ onBack }) {
     requestAnimationFrame(() => requestAnimationFrame(() => map.resize()))
     map.on('error', (event) => {
       console.error('DakLak map error:', event?.error || event)
-      if (!mapReady) setMapError(true)
+      if (!map.isStyleLoaded()) setMapError(true)
     })
 
     markerRefs.current = places.map((place) => {
