@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './style.css'
 
@@ -82,73 +81,82 @@ function MapExperience({ onBack }) {
   const selectedPlace = places.find((place) => place.id === selectedId) || places[0]
 
   useEffect(() => {
-    if (!mapNode.current || mapRef.current) return
+    let cancelled = false
+    let map = null
+    let resizeObserver = null
+    let markers = []
 
-    const map = new maplibregl.Map({
-      container: mapNode.current,
-      style: {
-        version: 8,
-        sources: {
-          osm: {
-            type: 'raster',
-            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-            tileSize: 256,
-            attribution: '© OpenStreetMap contributors',
+    // Load the heavy WebGL map library only after the user opens the map.
+    // This keeps the initial landing page small and prevents a blank first load.
+    import('maplibre-gl').then(({ default: maplibregl }) => {
+      if (cancelled || !mapNode.current || mapRef.current) return
+
+      map = new maplibregl.Map({
+        container: mapNode.current,
+        style: {
+          version: 8,
+          sources: {
+            osm: {
+              type: 'raster',
+              tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+              tileSize: 256,
+              attribution: '© OpenStreetMap contributors',
+            },
           },
+          layers: [{ id: 'osm', type: 'raster', source: 'osm', minzoom: 0, maxzoom: 19 }],
         },
-        layers: [{ id: 'osm', type: 'raster', source: 'osm', minzoom: 0, maxzoom: 19 }],
-      },
-      center: [108.04, 12.66],
-      zoom: 8.2,
-      minZoom: 5,
-      maxZoom: 18,
-      pitch: 0,
-      attributionControl: true,
+        center: [108.04, 12.66],
+        zoom: 8.2,
+        minZoom: 5,
+        maxZoom: 18,
+        pitch: 0,
+        attributionControl: true,
+      })
+
+      mapRef.current = map
+      map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right')
+      map.addControl(new maplibregl.ScaleControl({ maxWidth: 100, unit: 'metric' }), 'bottom-right')
+
+      resizeObserver = typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => map?.resize())
+        : null
+      if (resizeObserver && mapNode.current) resizeObserver.observe(mapNode.current)
+      requestAnimationFrame(() => requestAnimationFrame(() => map?.resize()))
+
+      map.on('error', (event) => {
+        console.error('DakLak map error:', event?.error || event)
+        if (!map?.isStyleLoaded()) setMapError(true)
+      })
+
+      markers = places.map((place) => {
+        const el = document.createElement('button')
+        el.type = 'button'
+        el.className = 'uva-map-marker'
+        el.setAttribute('aria-label', place.name)
+        el.innerHTML = '<span></span>'
+        el.addEventListener('click', () => setSelectedId(place.id))
+        return new maplibregl.Marker({ element: el, anchor: 'bottom' })
+          .setLngLat(place.coordinates)
+          .addTo(map)
+      })
+      markerRefs.current = markers
+
+      map.once('load', () => {
+        map?.resize()
+        setMapReady(true)
+        setMapError(false)
+      })
+    }).catch((error) => {
+      console.error('Unable to initialize DakLak map:', error)
+      if (!cancelled) setMapError(true)
     })
 
-    mapRef.current = map
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right')
-    map.addControl(new maplibregl.ScaleControl({ maxWidth: 100, unit: 'metric' }), 'bottom-right')
-
-    // The map view is mounted only after the user opens it. Recalculate its
-    // dimensions after layout (especially on iOS/mobile) so WebGL gets a
-    // non-zero drawing buffer instead of a blank canvas.
-    const resizeObserver = typeof ResizeObserver !== 'undefined'
-      ? new ResizeObserver(() => map.resize())
-      : null
-    if (resizeObserver && mapNode.current) resizeObserver.observe(mapNode.current)
-    requestAnimationFrame(() => requestAnimationFrame(() => map.resize()))
-    map.on('error', (event) => {
-      console.error('DakLak map error:', event?.error || event)
-      if (!map.isStyleLoaded()) setMapError(true)
-    })
-
-    markerRefs.current = places.map((place) => {
-      const el = document.createElement('button')
-      el.type = 'button'
-      el.className = 'uva-map-marker'
-      el.setAttribute('aria-label', place.name)
-      el.innerHTML = '<span></span>'
-      el.addEventListener('click', () => setSelectedId(place.id))
-      return new maplibregl.Marker({ element: el, anchor: 'bottom' })
-        .setLngLat(place.coordinates)
-        .addTo(map)
-    })
-
-    map.once('load', () => {
-      map.resize()
-      setMapReady(true)
-      setMapError(false)
-    })
-    map.once('style.load', () => {
-      map.resize()
-      setMapReady(true)
-    })
     return () => {
+      cancelled = true
       resizeObserver?.disconnect()
-      markerRefs.current.forEach((marker) => marker.remove())
+      markers.forEach((marker) => marker.remove())
       markerRefs.current = []
-      map.remove()
+      map?.remove()
       mapRef.current = null
     }
   }, [])
