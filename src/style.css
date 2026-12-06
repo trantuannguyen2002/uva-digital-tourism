@@ -111,3 +111,90 @@ button{cursor:pointer}
 /* DakLak Tourism logo on the preserved landing screen */
 .welcome-header .daklak-tourism-logo{display:block;width:clamp(150px,18vw,210px);height:auto;max-height:58px;object-fit:contain}
 @media(max-width:800px){.welcome-header .daklak-tourism-logo{width:clamp(142px,38vw,170px);max-height:48px}}
+
+
+/* Interactive tourism map - native implementation (no blocked cross-origin iframe) */
+.map-topbar{height:72px;padding:0 clamp(16px,3vw,42px);background:#082d3e}
+.map-brand{display:flex;align-items:center;gap:14px;padding:0;border:0;background:none;color:#fff;text-align:left}
+.map-brand img{display:block;width:150px;max-height:42px;object-fit:contain}
+.map-brand-divider{height:27px;width:1px;background:#ffffff38}
+.map-brand-caption{font-size:9px;letter-spacing:2px;color:#b6d6d7;font-weight:700}
+.map-top-actions{gap:12px}
+.back-link{padding:10px 13px;border:1px solid #ffffff38;border-radius:3px}
+.map-layout{grid-template-columns:minmax(300px,355px) minmax(0,1fr)}
+.explore-panel{padding:27px 20px 15px}
+.panel-kicker{letter-spacing:2.2px}
+.panel-heading h1{font-size:27px;letter-spacing:-1px}
+.panel-heading p{font-size:11px;line-height:1.75}
+.search-box{border-radius:4px}
+.search-box>span{font-size:22px}
+.search-box input{min-width:0}
+.search-box>button{border:0;background:none;color:#78908e;font-size:20px}
+.category-tabs button{border-radius:20px;padding:7px 13px}
+.place-list{gap:6px}
+.place-row{min-height:66px;padding:10px 9px;border-bottom:1px solid #e8efeb;border-radius:3px}
+.place-index{width:30px;height:30px;flex:none;display:grid;place-items:center;background:#e6f1ec;color:#357e73;font-size:9px;font-weight:800}
+.place-row.active .place-index{background:#176f68;color:#fff}
+.place-row-copy small{font-size:8px;letter-spacing:.55px}
+.place-row-copy strong{font-size:12px}
+.place-arrow{font-size:18px}
+.map-area{background:#dce8e3}
+.map-map-heading{position:absolute;z-index:2;top:17px;left:18px;display:flex;align-items:center;gap:10px;padding:10px 13px;background:#ffffffed;color:#284e54;box-shadow:0 3px 15px #183b3820;font-size:9px;font-weight:800;letter-spacing:1.2px}
+.map-map-heading span{color:#187c70}
+.map-map-heading i{width:1px;height:12px;background:#cadbd5}
+.map-canvas{background:#e3ece7}
+.uva-map-marker{width:27px;height:27px;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#178477;box-shadow:0 3px 12px #082f3c66;cursor:pointer;transition:opacity .15s,background .15s,scale .15s}
+.uva-map-marker span{width:6px;height:6px;border-radius:50%;background:#fff}
+.uva-map-marker.is-active{background:#e09a32;scale:1.22;z-index:2}
+.uva-map-marker.is-muted{opacity:.18;pointer-events:none}
+.map-loading{z-index:3}
+.locate-button{top:72px;left:18px;border-radius:3px;padding:11px 14px}
+.selected-place-card{left:20px;bottom:20px;width:min(430px,calc(100% - 40px));display:block;padding:14px 16px 11px;border-radius:4px}
+.selected-place-number{display:flex;align-items:center;justify-content:space-between;color:#6d8b87;font-size:8px;font-weight:800;letter-spacing:1.1px}
+.selected-place-number b{color:#178477;font-size:12px}
+.selected-place-content{display:flex;align-items:flex-start;gap:12px;margin-top:9px}
+.selected-place-content>div{flex:1;min-width:0}
+.selected-place-content small{color:#278778;font-size:9px;font-weight:700}
+.selected-place-content strong{display:block;margin:4px 0 5px;color:#173b49;font-size:17px}
+.selected-place-content p{margin:0;color:#6b8184;font-size:10px;line-height:1.65}
+.selected-place-content>button{flex:none;border:0;background:#eaf2ed;color:#367c71;width:27px;height:27px;border-radius:50%;font-size:18px}
+.selected-place-coordinates{margin-top:10px;padding-top:8px;border-top:1px solid #edf1ed;color:#8ba09c;font-size:8px;letter-spacing:.6px}
+.selected-place-coordinates span{padding:0 5px;color:#1c8b7e}
+.map-caption{bottom:20px;right:20px;display:flex;align-items:center;gap:9px;border-radius:3px;font-size:8px}
+.map-caption i{height:10px;width:1px;background:#ffffff55}
+.empty-results{padding:12px 5px}
+@media(max-width:800px){
+  .map-topbar{height:60px;padding:0 12px}
+  .map-brand{gap:8px}
+  .map-brand img{width:112px;max-height:34px}
+  .map-brand-divider{height:22px}
+  .map-brand-caption{font-size:7px;letter-spacing:1px}
+  .map-top-actions{gap:6px}
+  .vr360-link{font-size:8px;padding:8px 9px}
+  .back-link{font-size:8px;padding:8px 9px}
+  .map-layout{display:flex;flex-direction:column}
+  .map-area{order:1;flex:1;min-height:290px}
+  .explore-panel{order:2;flex:none;height:40%;min-height:250px;padding:11px 12px 8px}
+  .panel-heading h1{font-size:19px}
+  .panel-heading p{font-size:9px;margin-bottom:8px}
+  .panel-kicker{font-size:7px}
+  .place-row{min-height:48px;padding:5px}
+  .place-index{width:24px;height:24px;font-size:8px}
+  .place-row-copy small{font-size:6px}
+  .place-row-copy strong{font-size:9px}
+  .map-map-heading{top:10px;left:10px;padding:8px 10px;font-size:7px}
+  .locate-button{top:52px;left:10px;font-size:8px;padding:8px 10px}
+  .selected-place-card{left:10px;bottom:10px;width:min(330px,calc(100% - 20px));padding:10px 11px 8px}
+  .selected-place-content{margin-top:6px}
+  .selected-place-content strong{font-size:13px}
+  .selected-place-content p{font-size:8px}
+  .selected-place-number{font-size:7px}
+  .map-caption{display:none}
+}
+@media(max-width:390px){
+  .map-brand img{width:98px}
+  .map-brand-caption{font-size:6px}
+  .vr360-link{font-size:7px;padding:7px}
+  .back-link{font-size:7px;padding:7px}
+  .place-row-copy strong{font-size:8px}
+}
