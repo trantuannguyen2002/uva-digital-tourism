@@ -39,184 +39,19 @@ const places = [
 ]
 
 function MapExperience({ onBack }) {
-  const mapContainer = useRef(null)
-  const mapRef = useRef(null)
-  const markersRef = useRef([])
-  const [selected, setSelected] = useState(places[0])
-  const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('Tất cả')
-  const [mapReady, setMapReady] = useState(false)
-  const [mapError, setMapError] = useState('')
-
-  useEffect(() => {
-    let disposed = false
-    let map = null
-
-    const initializeMap = async () => {
-      try {
-        const module = await import('maplibre-gl')
-        const maplibregl = module.default
-        if (disposed || !mapContainer.current || mapRef.current) return
-
-        map = new maplibregl.Map({
-          container: mapContainer.current,
-          style: 'https://tiles.openfreemap.org/styles/liberty',
-          center: [108.0382, 12.6667],
-          zoom: 8.2,
-          pitch: 48,
-          bearing: -12,
-          maxPitch: 65,
-          attributionControl: true,
-        })
-        mapRef.current = map
-        map._uvaMaplibre = maplibregl
-        map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
-        map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
-        map.on('load', () => {
-          if (disposed) return
-          setMapReady(true)
-          try {
-            const layers = map.getStyle().layers || []
-            const labelLayer = layers.find(layer => layer.type === 'symbol' && layer.layout && layer.layout['text-field'])
-            if (!map.getLayer('uva-3d-buildings')) {
-              map.addLayer({
-                id: 'uva-3d-buildings',
-                source: 'openmaptiles',
-                'source-layer': 'building',
-                type: 'fill-extrusion',
-                minzoom: 13,
-                filter: ['!=', ['get', 'render_height'], null],
-                paint: {
-                  'fill-extrusion-color': '#9bb7c8',
-                  'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
-                  'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-                  'fill-extrusion-opacity': 0.72,
-                },
-              }, labelLayer ? labelLayer.id : undefined)
-            }
-          } catch (error) {
-            console.warn('Không thể bật lớp công trình 3D:', error)
-          }
-        })
-        map.on('error', event => {
-          if (event?.error) {
-            console.warn('MapLibre:', event.error)
-            if (!disposed) setMapError('Bản đồ nền đang gặp sự cố tải dữ liệu. Vui lòng thử lại sau.')
-          }
-        })
-      } catch (error) {
-        console.error('Không thể khởi tạo bản đồ:', error)
-        if (!disposed) setMapError('Không tải được thư viện bản đồ. Vui lòng tải lại trang.')
-      }
-    }
-
-    initializeMap()
-    return () => {
-      disposed = true
-      markersRef.current.forEach(marker => marker.remove())
-      markersRef.current = []
-      if (map) map.remove()
-      mapRef.current = null
-    }
-  }, [])
-
-  useEffect(() => {
-    const map = mapRef.current
-    if (!map || !mapReady) return
-    const maplibregl = map._uvaMaplibre
-    if (!maplibregl) return
-    markersRef.current.forEach(marker => marker.remove())
-    markersRef.current = places.map(place => {
-      const element = document.createElement('button')
-      element.className = 'uva-map-marker'
-      element.type = 'button'
-      element.setAttribute('aria-label', place.name)
-      element.innerHTML = '<span></span>'
-      element.addEventListener('click', () => {
-        setSelected(place)
-        map.flyTo({ center: place.coordinates, zoom: 13.5, pitch: 55, duration: 1400 })
-      })
-      return new maplibregl.Marker({ element, anchor: 'bottom' })
-        .setLngLat(place.coordinates)
-        .addTo(map)
-    })
-  }, [mapReady])
-
-  const filteredPlaces = useMemo(() => places.filter(place => {
-    const matchesQuery = place.name.toLowerCase().includes(query.toLowerCase())
-    const matchesCategory = category === 'Tất cả' || place.category === category
-    return matchesQuery && matchesCategory
-  }), [query, category])
-
-  const focusPlace = place => {
-    setSelected(place)
-    mapRef.current?.flyTo({ center: place.coordinates, zoom: 13.5, pitch: 55, bearing: -18, duration: 1500 })
-  }
-
-  const locateMe = () => {
-    if (!navigator.geolocation) {
-      setMapError('Trình duyệt không hỗ trợ xác định vị trí.')
-      return
-    }
-    navigator.geolocation.getCurrentPosition(
-      position => mapRef.current?.flyTo({ center: [position.coords.longitude, position.coords.latitude], zoom: 14, pitch: 55, duration: 1500 }),
-      () => setMapError('Không lấy được vị trí. Hãy cấp quyền vị trí cho trình duyệt.')
-    )
-  }
-
   return (
-    <main className="map-experience">
-      <header className="map-topbar">
-        <button className="brand-lockup" onClick={onBack} aria-label="Về trang giới thiệu">
-          <span className="brand-symbol">Đ</span>
-          <span><strong>ĐẮK LẮK</strong><small>BẢN ĐỒ DU LỊCH SỐ</small></span>
-        </button>
-        <div className="map-top-actions">
-          <a className="vr360-link" href={VR360_URL} target="_blank" rel="noreferrer">Trải nghiệm VR360 <span>↗</span></a>
-          <button className="back-link" onClick={onBack}>Trang giới thiệu</button>
-        </div>
-      </header>
-      <section className="map-layout">
-        <aside className="explore-panel">
-          <div className="panel-heading">
-            <span className="panel-kicker">KHÁM PHÁ ĐẮK LẮK</span>
-            <h1>Điểm đến nổi bật</h1>
-            <p>Chọn một địa điểm để xem vị trí trên bản đồ và khám phá thông tin tổng quan.</p>
-          </div>
-          <label className="search-box">
-            <span>⌕</span>
-            <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Tìm điểm đến..." />
-          </label>
-          <div className="category-tabs">
-            {['Tất cả', 'Thiên nhiên', 'Văn hóa', 'Thành phố'].map(item => (
-              <button key={item} className={category === item ? 'selected' : ''} onClick={() => setCategory(item)}>{item}</button>
-            ))}
-          </div>
-          <div className="place-list">
-            {filteredPlaces.map(place => (
-              <button key={place.id} className={selected.id === place.id ? 'place-row active' : 'place-row'} onClick={() => focusPlace(place)}>
-                <img src={place.image} alt="" />
-                <span className="place-row-copy"><small>{place.category}</small><strong>{place.name}</strong></span>
-                <span className="place-arrow">↗</span>
-              </button>
-            ))}
-            {filteredPlaces.length === 0 && <p className="empty-results">Không tìm thấy địa điểm phù hợp.</p>}
-          </div>
-          <div className="panel-footnote">Bản đồ nền © OpenFreeMap · © OpenStreetMap</div>
-        </aside>
-        <div className="map-area">
-          <div ref={mapContainer} className="map-canvas" />
-          {!mapReady && <div className="map-loading"><span className="loading-ring" />Đang tải bản đồ...</div>}
-          {mapError && <div className="map-notice">{mapError}</div>}
-          <button className="locate-button" onClick={locateMe} title="Vị trí của tôi">◎ <span>Vị trí của tôi</span></button>
-          <article className="selected-place-card">
-            <img src={selected.image} alt="" />
-            <div><small>{selected.category}</small><strong>{selected.name}</strong><p>{selected.description}</p></div>
-            <button onClick={() => mapRef.current?.flyTo({ center: selected.coordinates, zoom: 15, pitch: 58, duration: 1300 })} aria-label="Phóng to địa điểm">＋</button>
-          </article>
-          <div className="map-caption"><span className="live-dot" /> BẢN ĐỒ TƯƠNG TÁC <span>·</span> ĐẮK LẮK, VIỆT NAM</div>
-        </div>
-      </section>
+    <main className="vr360-experience">
+      <iframe
+        className="vr360-frame"
+        src={VR360_URL}
+        title="Bản đồ số du lịch tỉnh Đắk Lắk"
+        allow="fullscreen; geolocation; accelerometer; gyroscope; autoplay"
+        allowFullScreen
+        loading="eager"
+      />
+      <button className="vr360-back-button" onClick={onBack} type="button">
+        <span aria-hidden="true">←</span> Quay lại
+      </button>
     </main>
   )
 }
