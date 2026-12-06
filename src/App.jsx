@@ -60,9 +60,9 @@ export default function App() {
           <h1>{copy.title}</h1>
           <div className="province-label">{copy.subtitle}</div>
           <p>{copy.description}</p>
-          <a className="explore-button" href="https://vr360.com.vn/projects/ban-do-so-du-lich-daklak/">
+          <button type="button" className="explore-button" onClick={() => setShowVr(true)}>
             <span>{copy.button}</span><b aria-hidden="true">↗</b>
-          </a>
+          </button>
           <div className="language-switch" aria-label="Chọn ngôn ngữ">
             <button className={language === 'vi' ? 'active' : ''} onClick={() => setLanguage('vi')} aria-label="Tiếng Việt">🇻🇳 <span>VI</span></button>
             <button className={language === 'en' ? 'active' : ''} onClick={() => setLanguage('en')} aria-label="English">🇬🇧 <span>EN</span></button>
