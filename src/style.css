@@ -107,3 +107,7 @@ button{cursor:pointer}
 @media(max-width:767px){
   .vr360-back-button{top:max(10px,env(safe-area-inset-top));left:10px;min-height:38px;padding:0 13px;font-size:12px}
 }
+
+/* DakLak Tourism logo on the preserved landing screen */
+.welcome-header .daklak-tourism-logo{display:block;width:clamp(150px,18vw,210px);height:auto;max-height:58px;object-fit:contain}
+@media(max-width:800px){.welcome-header .daklak-tourism-logo{width:clamp(142px,38vw,170px);max-height:48px}}
