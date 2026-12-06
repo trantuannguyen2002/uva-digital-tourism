@@ -21,6 +21,7 @@ const places = [
     area: 'Krông Ana',
     description: 'Thắng cảnh thác nước nổi bật trên dòng Sêrêpốk, với không gian thiên nhiên đặc trưng của Tây Nguyên.',
     coordinates: [108.062, 12.493],
+    image: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=900&q=85',
   },
   {
     id: 'lak',
@@ -29,6 +30,7 @@ const places = [
     area: 'Liên Sơn, Lắk',
     description: 'Hồ nước ngọt tự nhiên nổi tiếng, gắn với cảnh quan núi rừng và đời sống văn hóa của cộng đồng địa phương.',
     coordinates: [108.177, 12.443],
+    image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=85',
   },
   {
     id: 'buondon',
@@ -245,13 +247,13 @@ export default function App() {
           <h1>Chạm vào vẻ đẹp<br/><em>Đắk Lắk</em></h1>
           <p>Khám phá những điểm đến thiên nhiên, văn hóa và dấu ấn đặc trưng của vùng đất Tây Nguyên qua bản đồ du lịch tương tác.</p>
           <button className="start-button" onClick={() => setShowMap(true)}>Khám phá ngay <span>→</span></button>
-          <div className="welcome-meta"><span>06 ĐIỂM ĐẾN GỢI Ý</span><i/><span>BẢN ĐỒ TƯƠNG TÁC</span></div>
+          <div className="welcome-meta"><span>04 ĐIỂM ĐẾN GỢI Ý</span><i/><span>BẢN ĐỒ TƯƠNG TÁC 3D</span></div>
         </div>
         <div className="welcome-visual">
           <div className="visual-orbit orbit-one"/><div className="visual-orbit orbit-two"/>
           <div className="visual-globe"><div className="globe-continent"/><div className="globe-highlight"/></div>
-          <div className="visual-card visual-card-top"><span className="visual-card-icon">01</span><span><small>THIÊN NHIÊN</small><strong>Thác Dray Nur</strong></span></div>
-          <div className="visual-card visual-card-bottom"><span className="visual-card-icon">02</span><span><small>VĂN HÓA</small><strong>Buôn Đôn</strong></span></div>
+          <div className="visual-card visual-card-top"><img src={places[1].image} alt=""/><span><small>THIÊN NHIÊN</small><strong>Thác Dray Nur</strong></span></div>
+          <div className="visual-card visual-card-bottom"><img src={places[2].image} alt=""/><span><small>KHÁM PHÁ</small><strong>Hồ Lắk</strong></span></div>
           <div className="visual-coordinate">12°40'00"N<br/>108°02'00"E</div>
         </div>
       </section>
