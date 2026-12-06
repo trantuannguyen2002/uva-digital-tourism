@@ -24,10 +24,27 @@ const destinations = [
 
 export default function App() {
   const [language, setLanguage] = useState('vi')
+  const [showVr, setShowVr] = useState(false)
 
   const copy = language === 'vi'
     ? { eyebrow: 'CHẠM ĐẾN NHỮNG HÀNH TRÌNH', title: 'BẢN ĐỒ SỐ DU LỊCH', subtitle: 'TỈNH ĐẮK LẮK', description: 'Khám phá vẻ đẹp thiên nhiên, văn hóa và những điểm đến đặc sắc qua trải nghiệm số sống động.', button: 'Khám phá ngay' }
     : { eyebrow: 'DISCOVER YOUR NEXT JOURNEY', title: 'DIGITAL TOURISM MAP', subtitle: 'ĐẮK LẮK PROVINCE', description: 'Explore nature, culture and remarkable destinations through an immersive digital experience.', button: 'Explore now' }
+
+  if (showVr) {
+    return (
+      <main className="vr-experience">
+        <button className="vr-back-button" onClick={() => setShowVr(false)} aria-label="Quay lại màn hình đầu">← Trang đầu</button>
+        <iframe
+          className="reference-frame"
+          src="https://vr360.com.vn/projects/ban-do-so-du-lich-daklak/"
+          title="Bản đồ số du lịch Đắk Lắk – VR360"
+          allow="fullscreen; gyroscope; accelerometer; autoplay; xr-spatial-tracking"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      </main>
+    )
+  }
 
   return (
     <main className="welcome-screen">
